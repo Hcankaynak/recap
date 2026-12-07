@@ -1,0 +1,35 @@
+# Recap — deployment on the internal network (no build, no internet).
+#
+#   docker load -i recap-image.tar
+#   cp .env.example .env            # vLLM URLs, model names, Confluence token, RECAP_UID
+#   docker compose up -d
+#
+# Open http://<host>:8080
+
+name: recap
+
+services:
+  recap:
+    image: ${RECAP_IMAGE:-recap:latest}
+    pull_policy: never              # the image comes from `docker load`, never from a registry
+    restart: unless-stopped
+    user: "${RECAP_UID:-10001}:0"   # set RECAP_UID=$(id -u) in .env so you own ./exports
+    ports:
+      - "${RECAP_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./config:/app/config:ro
+      - ./prompts:/app/prompts:ro
+      - recap-data:/data
+      - ${EXPORT_DIR:-./exports}:/data/exports
+      - ${CA_DIR:-./certs}:/certs:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+volumes:
+  recap-data:

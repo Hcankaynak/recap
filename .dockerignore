@@ -1,0 +1,13 @@
+.git
+.env
+.venv
+**/__pycache__
+**/*.pyc
+
+data
+tests
+scripts
+*.tar
+*.tar.gz
+certs
+exports

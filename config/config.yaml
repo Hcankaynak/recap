@@ -1,0 +1,90 @@
+# Recap configuration.
+# Every value can be overridden with an environment variable:
+#   RECAP__<SECTION>__<KEY>=value      e.g. RECAP__LLM__MODEL=my-model
+# Put secrets (tokens) in .env rather than in this file.
+
+server:
+  host: 0.0.0.0
+  port: 8080
+  # Optional basic auth for the UI/API. Leave username empty to disable.
+  username: ""
+  password: ""
+  max_upload_mb: 4096
+
+storage:
+  data_dir: /data
+  keep_media: true          # keep the recording so the UI can play it at timestamps
+
+# Certificates to trust for every HTTPS request (vLLM STT, vLLM LLM, Confluence).
+# Put internal root/intermediate CA files or self-signed server certificates in this
+# folder (.pem .crt .cer .der; bundles are fine). docker-compose mounts ./certs here.
+# Restart the app after adding certificates.
+tls:
+  ca_dir: /certs
+  use_system_ca: true       # false = trust ONLY the certificates in ca_dir
+  strict: false             # true = strict RFC 5280 checks (rejects CAs without keyUsage)
+
+# Speech-to-text: your vLLM serving Whisper (OpenAI-compatible /v1/audio/transcriptions)
+stt:
+  base_url: https://vllm-whisper.internal/v1
+  api_key: EMPTY            # vLLM --api-key, if you set one
+  model: whisper-large-v3   # must equal the vLLM --served-model-name
+  language: auto            # auto | tr | en | ...  (forcing "tr" is more reliable for Turkish talks)
+  chunk_seconds: 30
+  response_format: verbose_json   # gives per-segment timestamps; auto-falls back to json
+  temperature: 0.0
+  prompt: ""                # vocabulary hint: product names, speaker names, jargon
+  timeout: 600
+  concurrency: 2            # parallel chunk requests to the STT server
+  retries: 3
+  verify_ssl: true          # true = verify using system CAs + tls.ca_dir | false = don't verify
+
+# LLM: your vLLM (OpenAI-compatible /v1/chat/completions)
+llm:
+  base_url: https://vllm-llm.internal/v1
+  api_key: EMPTY
+  model: deepseek-flash-4.1  # must equal the vLLM --served-model-name
+  temperature: 0.3
+  max_tokens: 4096
+  chunk_chars: 12000        # transcript characters per analysis call; lower it for small context windows
+  json_mode: true           # response_format=json_object; auto-disabled if the server rejects it
+  timeout: 900
+  retries: 3
+  verify_ssl: true          # true = verify using system CAs + tls.ca_dir | false = don't verify
+  # Merged into every request. Examples:
+  #   chat_template_kwargs: {thinking: false}    # turn off reasoning on hybrid models
+  #   top_p: 0.9
+  extra_body: {}
+
+blog:
+  default_language: tr      # tr | en | tr+en
+  default_template: product_launch   # a key in prompts/templates.yaml
+  tone: >-
+    Clear, friendly and professional internal-company tone. Short paragraphs,
+    concrete facts first, no marketing fluff.
+
+confluence:
+  enabled: true
+  # Data Center / Server: https://confluence.example.local
+  # Cloud:                https://yourcompany.atlassian.net/wiki
+  base_url: ""
+  auth: bearer              # bearer = Personal Access Token (Data Center); basic = username + token/password
+  username: ""
+  token: ""                 # set RECAP__CONFLUENCE__TOKEN in .env instead
+  default_space: ""
+  default_labels: [recap]
+  verify_ssl: true          # true = verify using system CAs + tls.ca_dir | false = don't verify
+  timeout: 60
+  auto_publish: false       # false = a person reviews the draft and clicks Publish
+
+# Automatic file export. After each recap (and after every edit / publish) these files are
+# written to <dir>/<YYYY-MM-DD>_<title>_<id>/. docker-compose mounts ./exports here.
+export:
+  enabled: true
+  dir: /data/exports
+  files: [summary.md, blog.md, analysis.json, transcript.txt, transcript.srt]
+
+worker:
+  concurrency: 1            # recordings processed at the same time
+
+prompts_dir: /app/prompts

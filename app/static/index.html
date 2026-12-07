@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recap</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Recap <span class="muted" id="version"></span></div>
+  <div class="health" id="health" title="Click to re-check">
+    <span class="dot" data-k="stt"></span>STT
+    <span class="dot" data-k="llm"></span>LLM
+    <span class="dot" data-k="confluence"></span>Confluence
+  </div>
+</header>
+
+<main>
+  <aside>
+    <form id="new-job" class="card">
+      <h2>New recap</h2>
+      <label class="drop" id="drop">
+        <input type="file" name="file" id="file" accept="audio/*,video/*" required>
+        <span id="drop-text">Drop a recording here or click to choose</span>
+      </label>
+      <label>Event title<input name="title" placeholder="e.g. Q1 product launch"></label>
+      <div class="row">
+        <label>Event type<select name="template" id="template"></select></label>
+        <label>Blog language<select name="language" id="language"></select></label>
+      </div>
+      <details>
+        <summary>More options</summary>
+        <label>Confluence space key<input name="space" id="space"></label>
+        <label>Labels (comma separated)<input name="labels" id="labels"></label>
+        <label>Recording URL for timestamp links
+          <input name="recording_url" placeholder="https://intranet/video.mp4 (or a URL with {t})"></label>
+        <label class="check"><input type="checkbox" name="auto_publish" value="true" id="auto_publish">
+          Publish without review</label>
+      </details>
+      <button type="submit" id="submit">Start</button>
+      <div class="upload-bar hidden" id="upload-bar"><div></div></div>
+    </form>
+
+    <div class="card">
+      <h2>Recaps</h2>
+      <ul id="jobs" class="jobs"></ul>
+    </div>
+  </aside>
+
+  <section id="detail" class="card empty">
+    <p class="muted">Choose a recap on the left, or start a new one.</p>
+  </section>
+</main>
+
+<template id="detail-tpl">
+  <div class="detail-head">
+    <div>
+      <h1 data-f="title"></h1>
+      <div class="muted small" data-f="meta"></div>
+    </div>
+    <div class="actions">
+      <span class="pill" data-f="status"></span>
+      <button class="ghost danger" data-a="delete">Delete</button>
+    </div>
+  </div>
+  <div class="progress" data-f="progress-wrap"><div data-f="progress"></div><span data-f="message"></span></div>
+  <div class="error hidden" data-f="error"></div>
+  <video data-f="player" class="hidden" controls preload="metadata"></video>
+
+  <nav class="tabs">
+    <button data-tab="blog" class="active">Blog post</button>
+    <button data-tab="points">Critical points</button>
+    <button data-tab="transcript">Transcript</button>
+  </nav>
+
+  <div data-pane="blog">
+    <div class="blog-empty muted hidden" data-f="blog-empty">The blog post appears here when processing finishes.</div>
+    <div data-f="blog-ui">
+      <label>Title<input data-f="blog-title"></label>
+      <div class="editor">
+        <textarea data-f="blog-md" spellcheck="true"></textarea>
+        <div class="preview md" data-f="blog-preview"></div>
+      </div>
+      <div class="toolbar">
+        <button data-a="save">Save</button>
+        <span class="muted small" data-f="saved"></span>
+        <span class="spacer"></span>
+        <input data-f="pub-space" placeholder="Space key" size="10">
+        <input data-f="pub-labels" placeholder="labels, comma separated" size="22">
+        <button class="primary" data-a="publish">Publish to Confluence</button>
+      </div>
+      <div class="published hidden" data-f="published"></div>
+    </div>
+    <details class="regen">
+      <summary>Regenerate</summary>
+      <div class="row">
+        <label>Event type<select data-f="re-template"></select></label>
+        <label>Language<select data-f="re-language"></select></label>
+        <label>Start from<select data-f="re-stage">
+          <option value="write">Blog writing</option>
+          <option value="analyze" selected>Analysis + blog</option>
+          <option value="transcribe">Transcription (everything)</option>
+        </select></label>
+      </div>
+      <button data-a="regenerate">Regenerate</button>
+      <span class="muted small">Overwrites the current draft.</span>
+    </details>
+    <div class="downloads small">
+      Download: <a data-dl="blog.md">blog.md</a> · <a data-dl="analysis.json">analysis.json</a>
+    </div>
+  </div>
+
+  <div data-pane="points" class="hidden md" data-f="points"></div>
+
+  <div data-pane="transcript" class="hidden">
+    <div class="toolbar">
+      <input data-f="t-search" placeholder="Search transcript">
+      <span class="spacer"></span>
+      <a data-dl="transcript.txt">.txt</a> · <a data-dl="transcript.srt">.srt</a>
+    </div>
+    <div class="transcript" data-f="transcript"></div>
+  </div>
+</template>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

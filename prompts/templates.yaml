@@ -1,0 +1,24 @@
+# Event-type templates. Each one tells the model what to focus on.
+# Add your own: the key is the id shown in the UI.
+product_launch:
+  label: Product launch
+  focus: |
+    This is a product launch event. Prioritise: new products and features announced,
+    release / availability dates, pricing and packaging, target customers, competitive
+    claims, roadmap hints, and anything customers or sales teams must act on.
+all_hands:
+  label: All-hands / town hall
+  focus: |
+    This is an internal all-hands meeting. Prioritise: company results and metrics,
+    strategy changes, organisational changes, decisions made, deadlines, policies,
+    and questions from the audience with their answers.
+demo_day:
+  label: Demo day
+  focus: |
+    This is a demo day. For each demo, capture: team / presenter, what was built,
+    the problem it solves, the current state (prototype / beta / ready), and next steps.
+general:
+  label: General presentation
+  focus: |
+    This is a presentation or meeting. Capture the main message, key facts and figures,
+    decisions, dates, action items and open questions.

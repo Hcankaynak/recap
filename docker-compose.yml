@@ -1,0 +1,40 @@
+# Recap — quick start
+#
+#   cp .env.example .env     # vLLM URLs + model names, Confluence token
+#   mkdir -p exports certs   # put your internal CA / server certificates in ./certs
+#   docker compose up -d
+#
+# Open http://<host>:8080. Whisper and the LLM are NOT started here: Recap only sends
+# requests to your existing vLLM servers.
+
+name: recap
+
+services:
+  recap:
+    build:
+      context: .
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
+        APT_MIRROR: ${APT_MIRROR:-}
+    image: ${RECAP_IMAGE:-recap:latest}
+    restart: unless-stopped
+    # Run as your host user so files in ./exports belong to you (set RECAP_UID in .env).
+    user: "${RECAP_UID:-10001}:0"
+    ports:
+      - "${RECAP_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./config:/app/config:ro
+      - ./prompts:/app/prompts:ro       # edit prompts without rebuilding
+      - recap-data:/data
+      # Summaries, blogs and transcripts are written here automatically (one folder per recap).
+      # Point it at a network share if you like. Must be writable by RECAP_UID.
+      - ${EXPORT_DIR:-./exports}:/data/exports
+      # Every certificate in this folder is trusted for HTTPS calls to vLLM and Confluence.
+      - ${CA_DIR:-./certs}:/certs:ro
+
+volumes:
+  recap-data:

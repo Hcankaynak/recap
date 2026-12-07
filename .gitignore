@@ -1,0 +1,28 @@
+# secrets / local settings
+.env
+.env.*
+!.env.example
+
+# certificates and keys (internal CA, server certs) — never commit
+certs/*
+!certs/README.txt
+*.key
+*.pem
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+
+# generated data
+exports/*
+!exports/.gitkeep
+data/
+dist/
+*.tar
+*.tar.gz
+
+# python
+.venv/
+__pycache__/
+*.pyc
